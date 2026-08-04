@@ -36,6 +36,23 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn('timezone: "Asia/Shanghai"', workflow)
         self.assertNotIn("pull_request_target", workflow)
 
+    def test_docker_publish_uses_current_checkout_and_immutable_ghcr_tag(self):
+        repository = Path(__file__).parents[1]
+        workflow = (repository / ".github/workflows/docker-publish.yml").read_text(encoding="utf-8")
+        dockerfile = (repository / "docker/Dockerfile").read_text(encoding="utf-8")
+        start_script = (repository / "docker/start.sh").read_text(encoding="utf-8")
+
+        self.assertIn("packages: write", workflow)
+        self.assertIn("registry: ghcr.io", workflow)
+        self.assertIn("context: .", workflow)
+        self.assertIn("file: docker/Dockerfile", workflow)
+        self.assertIn("ghcr.io/suainam/dailycheckin:sha-${{ github.sha }}", workflow)
+        self.assertIn("VCS_REF=${{ github.sha }}", workflow)
+        self.assertIn("COPY dailycheckin ./dailycheckin", dockerfile)
+        self.assertIn("pip install --no-cache-dir .", dockerfile)
+        self.assertNotIn("pip install dailycheckin", dockerfile)
+        self.assertNotIn("pip install dailycheckin", start_script)
+
 
 if __name__ == "__main__":
     unittest.main()

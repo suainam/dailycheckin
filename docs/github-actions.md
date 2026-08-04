@@ -17,10 +17,19 @@ Actions 使用 `python -m dailycheckin.main --fail-on-error`：所有账号仍�
 
 运行日志默认只记录消息长度、HTTP 状态及脱敏诊断，不输出消息或响应体。临时排障可设置 `DAILYCHECKIN_DEBUG_LOGS=true`，但详细日志可能包含账号信息，不应在公共 Actions 中启用。配置、Cookie 和 token 不得写入日志或作为 artifact 上传。
 
+## Docker 镜像发布
+
+`Docker Push` workflow 只接受手工触发，与定时签到 workflow 相互独立。它从当前 Git checkout 构建镜像并发布到 GHCR：
+
+- `ghcr.io/suainam/dailycheckin:sha-<完整提交>`：供 AuroraOps 等部署面固定引用；
+- `ghcr.io/suainam/dailycheckin:latest`：只用于人工检查，不作为生产部署版本。
+
+Dockerfile 安装当前仓库源码，容器启动时不得再从 PyPI 自动升级 `dailycheckin`，否则镜像内容会偏离对应提交。发布 workflow 使用仓库自带的 `GITHUB_TOKEN`，只授予 `contents: read` 和 `packages: write`。
+
 ## 运维边界
 
 - Workflow 使用只读仓库权限，单次最长运行 20 分钟，同一调度组不主动取消正在执行的签到。
 - `config.json` 只在 Job 内物化，权限为 `0600`，清理步骤始终执行。
 - `Quality checks` 是代码与契约验证；真实 Provider 响应仍需手动或定时签到验证。
-- 本 fork 不使用上游的 Deploy、Docker 发布和 PyPI 发布 workflows；不要为了签到重新启用它们。
+- 本 fork 不使用上游的 Deploy 和 PyPI 发布 workflows；Docker 镜像只通过本 fork 的手工 `Docker Push` workflow 发布。
 - 修改依赖时才更新 `uv.lock`。一般代码和文档变更使用 `uv run --frozen`，避免隐式重写锁文件。

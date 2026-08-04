@@ -36,6 +36,7 @@ The fork is an operational extension of `Sitoi/dailycheckin`, not a replacement 
 ## Fork-specific changes
 
 - GitHub Actions secret materialization and strict exit behavior.
+- Manually published GHCR images built from an exact fork checkout for external deployment runners.
 - Beijing-time primary and supplementary schedules.
 - Resilience fixes for notification and selected providers.
 - Tieba status-aware supplementary skipping, optional bounded concurrency, and display-name fallback.
